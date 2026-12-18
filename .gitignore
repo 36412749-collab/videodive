@@ -1,0 +1,36 @@
+# Secrets & local configuration (NEVER commit)
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# Captured desktop frames, traces, and personal skills
+out/
+traces/
+.videodive/
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.mp4
+!docs/assets/*
+
+# Python build & cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# OS & editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

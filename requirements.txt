@@ -1,0 +1,8 @@
+dxcam
+numpy
+pillow
+opencv-python
+google-genai>=3.5.0
+httpx
+websockets
+uiautomation
