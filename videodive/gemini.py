@@ -6,6 +6,7 @@ import asyncio
 import base64
 import json
 import os
+import sys
 import time
 from typing import Any, Callable
 
@@ -26,6 +27,15 @@ except ImportError:  # pragma: no cover - optional until google-genai installed
 
 DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
 DEFAULT_GEMINI_LIVE_MODEL = "gemini-3.8-live"
+
+
+def _safe_print(msg: str) -> None:
+    """安全打印日志，防止非 UTF-8 控制台（如英文 Windows cp1252）抛出 UnicodeEncodeError。"""
+    try:
+        print(msg)
+    except UnicodeEncodeError:
+        enc = getattr(sys.stdout, "encoding", None) or "ascii"
+        print(msg.encode(enc, errors="replace").decode(enc, errors="replace"))
 
 # Models verified not to accept THINKING_LEVEL_MINIMAL; auto-promote to "low".
 _NO_MINIMAL_PREFIXES = ("gemini-3.8-", "gemini-4-")
@@ -606,18 +616,18 @@ class GeminiLiveRunner:
                 while True:
                     remaining = self.timeout - (time.perf_counter() - shared["last_prompt_at"])
                     if remaining <= 0:
-                        print(f"[live] 等待动作超时（>{self.timeout:.1f}s）。")
+                        _safe_print(f"[live] action timeout (>{self.timeout:.1f}s).")
                         break
                     try:
                         message = await asyncio.wait_for(anext(recv_iter), timeout=remaining)
                     except StopAsyncIteration:
                         break
                     except asyncio.TimeoutError:
-                        print(f"[live] 等待动作超时（>{self.timeout:.1f}s）。")
+                        _safe_print(f"[live] action timeout (>{self.timeout:.1f}s).")
                         break
 
                     if getattr(message, "go_away", None):
-                        print("[live] 收到服务端 go_away，即将断开。")
+                        _safe_print("[live] received server go_away; disconnecting.")
                         break
 
                     content = getattr(message, "server_content", None)
@@ -659,7 +669,7 @@ class GeminiLiveRunner:
                                     finished = True
                                     break
                             except ValueError as exc:
-                                print(f"[live] 忽略非法动作: {exc}")
+                                _safe_print(f"[live] ignored invalid action: {exc}")
                                 responses.append(
                                     genai_types.FunctionResponse(
                                         id=call.id,

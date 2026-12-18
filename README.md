@@ -8,10 +8,22 @@ Give **Antigravity, Cursor, OpenAI Codex, DeepSeek Harness, Claude Code, Windsur
 
 [English](README.md) · [简体中文](README_ZH.md)
 
+[![CI](https://github.com/36412749-collab/videodive/actions/workflows/ci.yml/badge.svg)](https://github.com/36412749-collab/videodive/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/36412749-collab/videodive?color=orange)](https://github.com/36412749-collab/videodive/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/)
 [![Platform: Windows](https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6.svg)](https://www.microsoft.com/windows)
 [![MCP Compatible](https://img.shields.io/badge/MCP-stdio%20%2B%20HTTP-22c55e.svg)](https://modelcontextprotocol.io/)
+
+<br/>
+
+![VideoDive 4-AI MCP Demo](docs/assets/demo-4ai.gif)
+
+*Live capture (zero privacy exposure): **Cursor (Grok 4.7)**, **OpenAI Codex (GPT-6.3)**, **DeepSeek Harness (V4-Pro)**, and **Antigravity (Gemini 4 Neon)** taking turns typing into the same Windows Notepad via one shared `videodive-mcp` server.*
+
+```bash
+pip install "videodive[all] @ git+https://github.com/36412749-collab/videodive.git"
+```
 
 </div>
 
@@ -56,6 +68,14 @@ Measured on **Windows 10/11, 3440×1440 @ 175% DPI scaling, RTX 5060 Ti 16GB**:
 ## Quick Start (30 Seconds)
 
 ### 1. Install
+
+One-line install (no `git clone` required; PyPI / `uvx videodive` coming next):
+
+```powershell
+pip install "videodive[all] @ git+https://github.com/36412749-collab/videodive.git"
+```
+
+Or install from source for local development:
 
 ```powershell
 git clone https://github.com/36412749-collab/videodive.git

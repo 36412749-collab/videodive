@@ -7,6 +7,7 @@ import base64
 import importlib.util
 import json
 import os
+import sys
 import time
 from dataclasses import dataclass
 from typing import Any, Callable
@@ -29,6 +30,15 @@ try:
     from websockets.asyncio.client import connect as ws_connect  # type: ignore
 except ImportError:  # pragma: no cover
     ws_connect = None
+
+
+def _safe_print(msg: str) -> None:
+    """安全打印日志，防止非 UTF-8 控制台（如英文 Windows cp1252）抛出 UnicodeEncodeError。"""
+    try:
+        print(msg)
+    except UnicodeEncodeError:
+        enc = getattr(sys.stdout, "encoding", None) or "ascii"
+        print(msg.encode(enc, errors="replace").decode(enc, errors="replace"))
 
 _HAS_H2 = importlib.util.find_spec("h2") is not None
 
@@ -841,12 +851,12 @@ class RealtimeWSRunner:
                 while step_index < steps:
                     remaining = self.timeout - (time.perf_counter() - shared["prompt_at"])
                     if remaining <= 0:
-                        print(f"[ws] 等待响应超时（>{self.timeout:.1f}s）。")
+                        _safe_print(f"[ws] response timeout (>{self.timeout:.1f}s).")
                         break
                     try:
                         raw_msg = await asyncio.wait_for(ws.recv(), timeout=remaining)
                     except asyncio.TimeoutError:
-                        print(f"[ws] 等待响应超时（>{self.timeout:.1f}s）。")
+                        _safe_print(f"[ws] response timeout (>{self.timeout:.1f}s).")
                         break
                     except Exception:
                         break
@@ -954,13 +964,13 @@ class DualBrainVision:
         chosen = self.planner if use_planner else self.fast
         self._active = chosen
         if use_planner:
-            print(f"[dual] 连续 {self._stalls} 步画面无明显变化，升级慢脑 -> {self.planner.model}")
+            _safe_print(f"[dual] stalled {self._stalls} steps with no visible change; escalating to planner -> {self.planner.model}")
             self._stalls = 0
         try:
             res = chosen.decide_stream(frame, task, history=history, uia_text=uia_text, on_action=on_action)
         except Exception as exc:
             if chosen is self.fast:
-                print(f"[dual] 快脑异常（{exc}），自动切换慢脑 -> {self.planner.model}")
+                _safe_print(f"[dual] fast model error ({exc}); falling back to planner -> {self.planner.model}")
                 self._active = self.planner
                 res = self.planner.decide_stream(frame, task, history=history, uia_text=uia_text, on_action=on_action)
             else:

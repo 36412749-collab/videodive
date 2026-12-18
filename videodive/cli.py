@@ -70,7 +70,7 @@ class MockVision:
             for act in actions:
                 if on_action(act) is False:
                     break
-        return {"say": "离线模拟决策", "actions": actions}
+        return {"say": "offline mock decision", "actions": actions}
 
     def close(self) -> None:
         return None
@@ -297,11 +297,11 @@ def self_test(args: argparse.Namespace) -> int:
 
 def run_task(args: argparse.Namespace) -> int:
     if args.steps < 1:
-        print("错误: --steps 必须 >= 1", file=sys.stderr)
+        print("error: --steps must be >= 1", file=sys.stderr)
         return 1
     pname = _selected_provider_name(args)
     if pname == "mock" and args.live:
-        print("错误: 禁止 mock 与 --live 同时使用", file=sys.stderr)
+        print("error: mock cannot be used with --live", file=sys.stderr)
         return 1
 
     adapter = _build_backend(args)
@@ -448,11 +448,11 @@ def run_task(args: argparse.Namespace) -> int:
                                 ref_map=ref_map,
                             )
                         except ValueError as exc:
-                            print(f"  [warn] 跳过非法流式动作: {exc}")
+                            print(f"  [warn] skipped invalid streamed action: {exc}")
                             return True
                         if item["op"] == "skip":
                             if args.live:
-                                print(f"  [warn] 跳过未知动作并中止本轮: {item['raw_op']}")
+                                print(f"  [warn] skipped unknown action and stopped turn: {item['raw_op']}")
                                 return False
                             step_log.append(f"skip {item['raw_op']}")
                             return True
@@ -536,7 +536,7 @@ def run_task(args: argparse.Namespace) -> int:
 
                 if not is_static and args.interval > 0 and index + 1 < args.steps:
                     time.sleep(args.interval)
-            print(f"[info] 达到步数上限 ({args.steps})，模型未返回 done。")
+            print(f"[info] reached step limit ({args.steps}) without done.")
         finally:
             close_fn = getattr(adapter, "close", None)
             if callable(close_fn):
@@ -615,6 +615,17 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _configure_console_stdio() -> None:
+    """避免非 UTF-8 的 Windows 控制台/管道（如 cp1252）在输出多语言文本时抛出 UnicodeEncodeError。"""
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if callable(reconfigure):
+            try:
+                reconfigure(errors="replace")
+            except (OSError, ValueError):
+                pass
+
+
 def main(argv: list[str] | None = None) -> int:
     raw_argv = list(sys.argv[1:] if argv is None else argv)
     # MCP-first entry: `videodive`, `videodive mcp ...`, `videodive mcp-config ...`
@@ -622,6 +633,7 @@ def main(argv: list[str] | None = None) -> int:
         return run_mcp_cli([])
     if raw_argv[0] == "mcp":
         return run_mcp_cli(raw_argv[1:])
+    _configure_console_stdio()
     if raw_argv[0] == "mcp-config":
         cfg_parser = argparse.ArgumentParser(prog="videodive mcp-config", description="Print MCP client config snippet.")
         cfg_parser.add_argument(
@@ -650,5 +662,5 @@ def main(argv: list[str] | None = None) -> int:
             parser.error("需要 --self-test、--task、--list-providers，或直接运行 `videodive mcp`")
         return run_task(args)
     except (RuntimeError, ValueError) as exc:
-        print(f"错误: {exc}", file=sys.stderr)
+        print(f"error: {exc}", file=sys.stderr)
         return 1

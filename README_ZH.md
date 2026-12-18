@@ -8,10 +8,22 @@
 
 [English](README.md) · [简体中文](README_ZH.md)
 
+[![CI](https://github.com/36412749-collab/videodive/actions/workflows/ci.yml/badge.svg)](https://github.com/36412749-collab/videodive/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/36412749-collab/videodive?color=orange)](https://github.com/36412749-collab/videodive/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/)
 [![Platform: Windows](https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6.svg)](https://www.microsoft.com/windows)
 [![MCP Compatible](https://img.shields.io/badge/MCP-stdio%20%2B%20HTTP-22c55e.svg)](https://modelcontextprotocol.io/)
+
+<br/>
+
+![VideoDive 4 家 AI 接力操控演示](docs/assets/demo-4ai.gif)
+
+*真机实拍（已裁剪去隐私）：**Cursor（Grok 4.7）**、**OpenAI Codex（GPT-6.3）**、**DeepSeek Harness（V4-Pro）** 与 **Antigravity（Gemini 4 Neon）** 通过同一个 `videodive-mcp` 服务接力在 Windows 记事本签名。*
+
+```bat
+pip install "videodive[all] @ git+https://github.com/36412749-collab/videodive.git"
+```
 
 </div>
 
@@ -56,6 +68,14 @@
 ## 30 秒上手
 
 ### 1. 安装
+
+一行免 `clone` 安装（后续发布 PyPI 支持 `uvx videodive`）：
+
+```bat
+pip install "videodive[all] @ git+https://github.com/36412749-collab/videodive.git"
+```
+
+或拉取源码进行本地开发安装：
 
 ```bat
 git clone https://github.com/36412749-collab/videodive.git

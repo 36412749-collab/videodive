@@ -1075,6 +1075,13 @@ def serve_stdio(service: DesktopMCPService) -> int:
     handler = MCPProtocolHandler(service)
     raw_in = sys.stdin.buffer
     raw_out = sys.stdout.buffer
+    # 避免非 UTF-8 stderr 在打印非 ASCII 日志时抛错（raw_out 直接写 UTF-8 字节流）
+    reconfigure = getattr(sys.stderr, "reconfigure", None)
+    if callable(reconfigure):
+        try:
+            reconfigure(errors="replace")
+        except (OSError, ValueError):
+            pass
     # Redirect default sys.stdout to stderr so stray prints never break framing.
     sys.stdout = sys.stderr
     try:
